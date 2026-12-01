@@ -165,7 +165,7 @@ Run logs, node comparison output, snapshot evidence and benchmark results are in
 | Single-node Aeron Cluster service                                          | `v3.0`   | Done        |
 | Three-node cluster with leader election                                    | `v3.1`   | Done        |
 | Snapshots, state hash, replay determinism, benchmark baseline              | `v4.0`   | Done        |
-| Verification evidence, README, log-line fix                                | `v4.0.1` | In progress |
+| Verification evidence, README, log-line fix                                | `v4.0.1` | Done
 | Permanent order IDs in snapshots and state hash                            | `v4.1`   | Planned     |
 | Sorted output order for IDs                                                | `v4.2`   | Planned     |
 | Allocation reduction, measured against baseline                            | `v4.3`   | Planned     |
