@@ -1,0 +1,17 @@
+
+name                            tests failures errors
+----                            ----- -------- ------
+engine.EventTest                4     0        0     
+engine.LevelTest                4     0        0     
+engine.OrderBookCancelTest      4     0        0     
+engine.OrderBookDeterminismTest 2     0        0     
+engine.OrderBookMatchingTest    7     0        0     
+engine.OrderBookSnapshotTest    8     0        0     
+engine.OrderBookStructureTest   6     0        0     
+engine.ReplayDeterminismTest    2     0        0     
+engine.codec.BookSnapshotTest   4     0        0     
+engine.codec.CodecRoundTripTest 2     0        0     
+engine.codec.EngineAdapterTest  5     0        0     
+
+
+

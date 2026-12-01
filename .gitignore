@@ -13,3 +13,4 @@ archive.catalog
 node-state.dat
 recording.log
 cluster-data/
+bin/
