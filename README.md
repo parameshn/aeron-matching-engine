@@ -30,41 +30,19 @@ Dependencies point downward only. `engine` has no Aeron or SBE imports, so the m
 One order, end to end:
 
 ```text
-OrderClient
-    |
-    v
-cluster ingress
-    |
-    v
-MatchingService
-    |
-    v
-EngineAdapter (decode)
-    |
-    v
-OrderBook.submit
-    |
-    v
-List<Event>
-    |
-    v
-EngineAdapter (encode)
-    |
-    v
-cluster egress
-    |
-    v
-OrderClient
+OrderClient → cluster ingress → MatchingService → EngineAdapter (decode)
+    → OrderBook.submit → List<Event> → EngineAdapter (encode)
+    → cluster egress → OrderClient
 ```
 
 ## Replicated State Machine
 
-| Rule | Where |
-|---|---|
-| State is encoded internally | `OrderBook` owns all state; snapshot and restore via `BookSnapshot` |
-| Each command addresses one method | `EngineAdapter` maps `NewOrder` to `submit` and `CancelOrder` to `cancel` |
-| Methods are deterministic | No clock or randomness, integer math, replay determinism tests |
-| Commands mutate state and/or produce events | `List<Event>` encoded as `ExecutionReport` |
+| Rule                                        | Where                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| State is encoded internally                 | `OrderBook` owns all state; snapshot and restore via `BookSnapshot`       |
+| Each command addresses one method           | `EngineAdapter` maps `NewOrder` to `submit` and `CancelOrder` to `cancel` |
+| Methods are deterministic                   | No clock or randomness, integer math, replay determinism tests            |
+| Commands mutate state and/or produce events | `List<Event>` encoded as `ExecutionReport`                                |
 
 ## Requirements
 
@@ -105,11 +83,58 @@ ACCEPTED  order=3 counterparty=0 price=105 qty=2
 
 The book belongs to the cluster, not the client. Running the client again without clearing `cluster-data` matches against the leftover orders.
 
+### Logging and Snapshots
+
+Add `-Plog=true` to a `runNode` command to print each applied command with the node's book hash.
+
+Snapshot on the leader (`-Pnode=N`, where N is the leader; a non-leader replies with the leader's ID):
+
+```bash
+gradle :cluster:snapshot -Pnode=0
+```
+
+Restart a node with the same `runNode` command to load the snapshot.
+
+### Replication Logs
+
+Identical on nodes 0, 1 and 2 (`docs/evidence/`):
+
+| Log position | Resting | Book hash          |
+| -----------: | ------: | ------------------ |
+|          352 |       1 | `5e03fffffe8409a6` |
+|          480 |       1 | `5e03fffffe8409a3` |
+|          608 |       1 | `5e03fffffe84ef3b` |
+|          960 |       1 | `5e03fffffe8409a4` |
+|         1088 |       0 | `0003ffffffffffe5` |
+|         1216 |       1 | `5e03fffffe84ef3d` |
+|         1664 |       1 | `5e03fffffe8409a2` |
+|         1792 |       1 | `5e03fffffe847adc` |
+|         1920 |       2 | `bc03eb1bdfd516b4` |
+
+Snapshot written by all three nodes after position 1216 (`hash=5e03fffffe84ef3d`).
+
+Node 2 restarted, loaded the snapshot, applied only positions 1664, 1792 and 1920, and ended at `bc03eb1bdfd516b4`.
+
 ## Benchmark
+
+Run the benchmark:
 
 ```bash
 gradle :bench:runBench
 ```
+
+`OrderBook.submit`, one thread, in-process, synthetic crossing-heavy workload. AMD Ryzen 7 7840HS, Temurin 21.0.11, 1 GB heap. Timer overhead is included.
+
+| Metric              |           Run 1 |           Run 2 |
+| ------------------- | --------------: | --------------: |
+| Throughput (approx) | 3,208,361 ops/s | 3,300,099 ops/s |
+| p50                 |          200 ns |          200 ns |
+| p99                 |          700 ns |          700 ns |
+| p99.9               |        3,001 ns |        1,900 ns |
+| p99.99              |       37,023 ns |       14,807 ns |
+| Max                 |   43,712,511 ns |   41,811,967 ns |
+| Allocated per op    |       338 bytes |       338 bytes |
+| GC collections      |      7 (167 ms) |      8 (188 ms) |
 
 ## Design Decisions
 
@@ -125,20 +150,23 @@ gradle :bench:runBench
 - Order IDs can be reused once an order has been filled or cancelled.
 - Limit orders only: no market orders or order modification.
 - Cancel is O(n) within a price level.
+- Snapshots are triggered manually.
+- Failover and snapshot restart were checked manually with saved logs, not automated cluster tests.
+- The recorded evidence has node 0 as leader throughout; failover behavior is not yet verified.
 
-Run logs and node comparison output are in `docs/evidence/`.
+Run logs, node comparison output, snapshot evidence and benchmark results are in `docs/evidence/`.
 
 ## Roadmap
 
-| Stage | Tag | Status |
-|---|---|---|
-| Order book: limit orders, price-time priority, partial fills, cancellation | `v1.0` | Done |
-| SBE schema, generated codecs, engine adapter | `v2.0` | Done |
-| Single-node Aeron Cluster service | `v3.0` | Done |
-| Three-node cluster with leader election | `v3.1` | Done |
-| Snapshots, state hash, replay determinism, benchmark baseline | `v4.0` | Done |
-| Verification evidence, README, log-line fix | `v4.0.1` | In progress |
-| Permanent order IDs in snapshots and state hash | `v4.1` | Planned |
-| Sorted output order for IDs | `v4.2` | Planned |
-| Allocation reduction, measured against baseline | `v4.3` | Planned |
-| Recorded failover verification, market orders | Later | Planned |
+| Stage                                                                      | Tag      | Status      |
+| -------------------------------------------------------------------------- | -------- | ----------- |
+| Order book: limit orders, price-time priority, partial fills, cancellation | `v1.0`   | Done        |
+| SBE schema, generated codecs, engine adapter                               | `v2.0`   | Done        |
+| Single-node Aeron Cluster service                                          | `v3.0`   | Done        |
+| Three-node cluster with leader election                                    | `v3.1`   | Done        |
+| Snapshots, state hash, replay determinism, benchmark baseline              | `v4.0`   | Done        |
+| Verification evidence, README, log-line fix                                | `v4.0.1` | In progress |
+| Permanent order IDs in snapshots and state hash                            | `v4.1`   | Planned     |
+| Sorted output order for IDs                                                | `v4.2`   | Planned     |
+| Allocation reduction, measured against baseline                            | `v4.3`   | Planned     |
+| Recorded failover verification, market orders                              | Later    | Planned     |
