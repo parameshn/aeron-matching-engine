@@ -1,0 +1,24 @@
+﻿PASS  Phase A: exactly one leader  leader nodes: 0
+PASS  Phase A: every reply matched the reference book  client client-A ops [0,1000): got hash=ecc17e9e63989f2a resting=128, expected hash=ecc17e9e63989f2a resting=128
+PASS  Phase A: node 0 ends on the reference hash  node0 last hash=ecc17e9e63989f2a
+PASS  Phase A: node 1 ends on the reference hash  node1 last hash=ecc17e9e63989f2a
+PASS  Phase A: node 2 ends on the reference hash  node2 last hash=ecc17e9e63989f2a
+PASS  Phase B: node 0 JVM is dead  processes still running: 0
+PASS  Phase B: a survivor became leader  new leader: node 1, 11.5 s after the kill (one run)
+PASS  Phase B: every reply matched the reference book  client client-B ops [1000,2000): got hash=8e19089bb80fa2c2 resting=267, expected hash=8e19089bb80fa2c2 resting=267
+PASS  Phase B: survivor node 1 ends on the reference hash  node1 last hash=8e19089bb80fa2c2
+PASS  Phase B: survivor node 2 ends on the reference hash  node2 last hash=8e19089bb80fa2c2
+PASS  Phase B: exactly one survivor claims leader  claimants: 1
+PASS  Phase C: every reply matched the reference book  client client-C ops [2000,3000): got hash=52d5620609cec139 resting=389, expected hash=52d5620609cec139 resting=389
+PASS  Phase C: rejoined node 0 ends on the reference hash  node0-rejoin last hash=52d5620609cec139
+PASS  Phase C: rejoined node 0 never logs LEADER  LEADER lines in C:\Projects\aeron-matching-engine\docs\evidence\failover\node0-rejoin.log
+PASS  Phase C: survivor node 1 ends on the reference hash  node1 last hash=52d5620609cec139
+PASS  Phase C: survivor node 2 ends on the reference hash  node2 last hash=52d5620609cec139
+PASS  Snapshot: all three nodes wrote it  nodes with 'snapshot written': 3 of 3
+PASS  Snapshot: written at the phase C hash  nodes whose snapshot hash=52d5620609cec139: 3 of 3
+PASS  Phase D: all node JVMs stopped  ClusterNode processes after stop
+PASS  Phase D: a leader was elected after the restart  leader: node 1
+PASS  Phase D: every reply matched the reference book  client client-D ops [3000,4000): got hash=7c510803b1ac9ed9 resting=490, expected hash=7c510803b1ac9ed9 resting=490
+PASS  Phase D: node 0 ends on the reference hash  node0-restart last hash=7c510803b1ac9ed9
+PASS  Phase D: node 1 ends on the reference hash  node1-restart last hash=7c510803b1ac9ed9
+PASS  Phase D: node 2 ends on the reference hash  node2-restart last hash=7c510803b1ac9ed9

@@ -1,0 +1,20 @@
+Starting a Gradle Daemon, 3 busy and 14 stopped Daemons could not be reused, use --status for details
+> Task :codec:generateCodecs UP-TO-DATE
+> Task :engine:compileJava UP-TO-DATE
+> Task :engine:processResources NO-SOURCE
+> Task :engine:classes UP-TO-DATE
+> Task :engine:jar UP-TO-DATE
+> Task :codec:compileJava UP-TO-DATE
+> Task :codec:processResources UP-TO-DATE
+> Task :codec:classes UP-TO-DATE
+> Task :codec:jar UP-TO-DATE
+> Task :cluster:compileJava UP-TO-DATE
+> Task :cluster:processResources NO-SOURCE
+> Task :cluster:classes UP-TO-DATE
+
+> Task :cluster:runVerify
+VERIFIED seed=7 ops=[0,1000) replies matched=1000 reference hash=ecc17e9e63989f2a resting=128
+
+BUILD SUCCESSFUL in 29s
+8 actionable tasks: 1 executed, 7 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html

@@ -1,0 +1,3 @@
+﻿node0.log: [node 0] role is now LEADER
+node1-restart.log: [node 1] role is now LEADER
+node1.log: [node 1] role is now LEADER

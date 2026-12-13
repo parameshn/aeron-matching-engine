@@ -1,5 +1,12 @@
-4d798be
+﻿commit: 1cb2009
+uncommitted files: 13
+OS: Microsoft Windows NT 10.0.26300.0
+CPU: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+power plan: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+gradle: Gradle 9.8.0
+aeron: val aeronVersion = "1.46.0"
+sbe: val sbeVersion = "1.33.0"
+agrona: implementation("org.agrona:agrona:1.23.0")
 openjdk version "21.0.11" 2026-04-21 LTS
 OpenJDK Runtime Environment Temurin-21.0.11+10 (build 21.0.11+10-LTS)
 OpenJDK 64-Bit Server VM Temurin-21.0.11+10 (build 21.0.11+10-LTS, mixed mode, sharing)
-AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
