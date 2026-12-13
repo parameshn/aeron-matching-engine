@@ -43,3 +43,14 @@ tasks.register<JavaExec>("runClient") {
     mainClass.set("engine.cluster.OrderClient")
     jvmArgs(jvmFlags)
 }
+// Sends a seeded stream of orders and cancels and checks every reply against a local OrderBook.
+// Example: gradle :cluster:runVerify -Pseed=7 -Pfrom=0 -Pto=1000
+tasks.register<JavaExec>("runVerify") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("engine.cluster.VerifyingClient")
+    jvmArgs(jvmFlags)
+    args = listOf(
+        (findProperty("seed") ?: "7").toString(),
+        (findProperty("from") ?: "0").toString(),
+        (findProperty("to") ?: "1000").toString())
+}
